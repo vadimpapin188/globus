@@ -1,0 +1,55 @@
+openapi: 3.1.0
+info:
+  title: Globus Weather API
+  version: 1.0.0
+  description: Read-only access to current Globus Weather observations and historical temperature records in Firebase Realtime Database. GET operations only.
+servers:
+  - url: https://globus-weather-default-rtdb.firebaseio.com
+paths:
+  /weather.json:
+    get:
+      operationId: getCurrentWeather
+      summary: Get current weather observation
+      description: Returns the current station city, temperature in Celsius, and condition text. Humidity may appear inside the condition string; it is not a separate guaranteed field.
+      responses:
+        '200':
+          description: Current observation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  city:
+                    type: string
+                  temp:
+                    type: number
+                  condition:
+                    type: string
+                additionalProperties: true
+        '404':
+          description: Observation not found
+  /history.json:
+    get:
+      operationId: getWeatherHistory
+      summary: Get historical observations
+      description: Returns an object keyed by Firebase record IDs. Sort records by timestamp (milliseconds) client-side before analytics.
+      responses:
+        '200':
+          description: Historical observations
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+                  properties:
+                    temp:
+                      type: number
+                    time:
+                      type: string
+                    timestamp:
+                      type: integer
+                      description: Unix timestamp in milliseconds
+                  additionalProperties: true
+        '404':
+          description: History not found
